@@ -1,5 +1,6 @@
 import * as repo from '../repository/studentRepository.js';
 
+
 export const addStudent = async ({id, name, password}) => {
     if (await repo.findStudentById(id)) {
         return false;
@@ -10,32 +11,51 @@ export const addStudent = async ({id, name, password}) => {
 
 export const findStudent = async (id) => {
     const student = await repo.findStudentById(id);
-    if (student) {
-        student.password = undefined;
-    }
-    return student;
+    return renameId(student);
 }
 
 export const deleteStudent = async (id) => {
-    // TODO
+    const student = await repo.deleteStudentById(id);
+    return renameId(student);
 }
 
 export const updateStudent = async (id, data) => {
-    // TODO
+    const student = await repo.updateStudent(id, data);
+    return renameId(student);
 }
 
 export const addScore = async (id, exam, score) => {
-    // TODO
+    const updated = await repo.updateStudentScore(id, exam, score);
+    return !!updated;
 }
 
 export const findByName = async (name) => {
-    // TODO
+    const students = await repo.findStudentsByName(name);
+    return students.map(renameId);
 }
 
 export const countByNames = async (names) => {
-    // TODO
+    return repo.countStudentsByName(names);
 }
 
 export const findByMinScore = async (exam, minScore) => {
-    // TODO
+    const students = await repo.findStudentsMinScore(exam, minScore);
+    return students.map(renameId);
 }
+
+const renameId = (student) => {
+    if (!student) return student;
+
+    // Преобразование документа mongoose в простой объект, чтобы мы могли безопасно переименовывать поля.
+    const obj = typeof student.toObject === 'function' ? student.toObject() : {...student};
+
+    obj.id = obj._id != null ? String(obj._id) : undefined;
+    delete obj._id;
+    delete obj.password;
+
+    if (obj.scores instanceof Map) {
+        obj.scores = Object.fromEntries(obj.scores);
+    }
+
+    return obj;
+};

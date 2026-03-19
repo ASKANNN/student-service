@@ -12,11 +12,11 @@ export function deleteStudentById(id) {
     return Student.findByIdAndDelete(id);
 }
 
-export function updateStudent(id, data){
+export function updateStudent(id, data) {
     return Student.findByIdAndUpdate(id, data);
 }
 
-export function updateStudentScore(id, exam, score){
+export function updateStudentScore(id, exam, score) {
     return Student.findByIdAndUpdate(id, {$set: {[`scores.${exam}`]: score}});
 }
 
